@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Fahh Familiar is Fahh Editor's coding agent (fahh-agent) as a chat in VS Code's side bar. It reads, edits and runs things in your open folder and asks before every edit and command.">
+<title>Fahh Familiar — fahh-agent as a chat in VS Code</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top">Fahh Familiar</a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Switch between light and dark theme">🌙</button>
+    <a class="button" href="#install">Install</a>
+  </div>
+</header>
+
+<main id="content">
+  <section class="hero" id="top">
+    <h1>Fahh Familiar</h1>
+    <p>Fahh Familiar is Fahh Editor's coding agent, fahh-agent, as a chat in VS Code's side bar. It reads, edits and runs things in your open folder, and asks before every edit and command.</p>
+    <p>It is for anyone using Fahh Editor 0.8.8 or newer who wants the agent inside VS Code or another VS Code-like editor instead of switching windows.</p>
+
+    <h2 id="install">Install</h2>
+    <p>One command downloads the latest published extension file and installs it into every VS Code-style editor it finds (<code>code</code>, <code>code-insiders</code>, <code>codium</code>, <code>cursor</code>, <code>windsurf</code>). The extension runs the agent from Fahh Editor 0.8.8 or newer; add <code>--with-agent</code> to install that too. The <code>/compact</code> and <code>/usage</code> commands and agent-side undo need 0.9.1 or later.</p>
+
+    <div class="install-block">
+      <pre><code id="install-bash">curl -fsSL https://arnav1771.github.io/fahh-familiar/install.sh | sh -s -- --with-agent</code></pre>
+      <button class="copy-button" data-target="install-bash">Copy</button>
+      <p class="install-label">macOS or Linux (also installs Fahh Editor; drop <code>-s -- --with-agent</code> if you have it)</p>
+    </div>
+
+    <div class="install-block">
+      <pre><code id="install-ps1">$env:FAHH_WITH_AGENT = "1"; irm https://arnav1771.github.io/fahh-familiar/install.ps1 | iex</code></pre>
+      <button class="copy-button" data-target="install-ps1">Copy</button>
+      <p class="install-label">Windows (PowerShell)</p>
+    </div>
+
+    <p>The Linux script was tested with a stand-in editor command; macOS and Windows were not run. No editor command on your PATH? The script saves the <code>.vsix</code> file and you use <strong>Install from VSIX</strong> in the Extensions menu. Then restart the editor, open a folder, click <strong>Fahh Familiar</strong> in the activity bar, and ask (VS Code 1.90.0 or newer; extension ID <code>stealth-keqing.fahh-local-chat</code>).</p>
+  </section>
+
+  <section id="what-it-does">
+    <h2>What it does</h2>
+    <ul>
+      <li><strong>Chat in the side bar.</strong> Open a folder, click Fahh Familiar in the activity bar, and ask. Starter prompts are built from what is in the folder.</li>
+      <li><strong>Everything asks first.</strong> Edits show a diff and commands show the command line before they run: allow, always, deny, edit the command first, or open the diff in VS Code's diff editor and accept or reject from its title bar.</li>
+      <li><strong>Tool calls fold into one line each;</strong> click one for its input and output. Changed files appear as chips you can open.</li>
+      <li><strong>Undo this turn</strong> appears after every turn that changed files (after a confirmation naming the files). <strong>Stop</strong> ends the turn; the session is saved and your next message continues it.</li>
+      <li><strong>Context with @.</strong> Type <code>@</code> in the message box for <code>@file</code> and <code>@folder</code> pickers, <code>@selection</code> (path and line numbers), <code>@problems</code> (current errors and warnings), and fuzzy file matches as you type.</li>
+      <li><strong>Keys.</strong> <kbd>Ctrl+L</kbd> (<kbd>Cmd+L</kbd> on macOS) opens the chat or adds the selection as <code>@selection</code>; the editor's right-click menu has "Ask Fahh Familiar about this"; <kbd>Up</kbd>/<kbd>Down</kbd> recall the last 50 prompts of this workspace; <kbd>Enter</kbd>/<kbd>Shift+Enter</kbd> send or break a line; <kbd>Tab</kbd> completes a command or mention.</li>
+      <li><strong>Providers:</strong> Groq, Google Gemini, NVIDIA NIM, OpenRouter, Anthropic, or a local Ollama with no key. Pick one with <code>/provider</code>; keys live in VS Code's secret storage and reach the agent only as an environment variable.</li>
+      <li><strong>Auto-approve rules</strong> for edits and commands (<code>/permissions</code> or Settings); the agent's built-in blocks and any deny rules in <code>.fahh/permissions.json</code> always apply.</li>
+    </ul>
+  </section>
+
+  <section id="commands">
+    <h2>Commands</h2>
+    <p>Type <code>/</code> in the chat:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-label="Command"><code>/new</code></td><td data-label="What it does">Start a fresh session.</td></tr>
+          <tr><td data-label="Command"><code>/model [id]</code></td><td data-label="What it does">Pick from the models your key can use (<code>fahh-agent models list</code>), or type one.</td></tr>
+          <tr><td data-label="Command"><code>/provider [name]</code></td><td data-label="What it does">Switch provider; asks for its key if there is none.</td></tr>
+          <tr><td data-label="Command"><code>/mode [mode]</code></td><td data-label="What it does">normal, accept-edits, smart, plan or bypass.</td></tr>
+          <tr><td data-label="Command"><code>/permissions</code></td><td data-label="What it does">Auto-approve rules: reads, edits, commands.</td></tr>
+          <tr><td data-label="Command"><code>/resume [id]</code></td><td data-label="What it does">Continue a saved session of this folder.</td></tr>
+          <tr><td data-label="Command"><code>/ask &lt;question&gt;</code></td><td data-label="What it does">A read-only question: nothing is changed.</td></tr>
+          <tr><td data-label="Command"><code>/plan [prompt]</code></td><td data-label="What it does">Plan mode: research, then write a plan you can implement with one click.</td></tr>
+          <tr><td data-label="Command"><code>/copy</code></td><td data-label="What it does">Copy the last reply.</td></tr>
+          <tr><td data-label="Command"><code>/export</code></td><td data-label="What it does">Open the conversation, tool calls included, as a Markdown document (also in the view's <code>...</code> menu).</td></tr>
+          <tr><td data-label="Command"><code>/compact</code></td><td data-label="What it does">Fold older turns into a summary to free context.</td></tr>
+          <tr><td data-label="Command"><code>/usage</code></td><td data-label="What it does">Model calls, tokens and context used.</td></tr>
+          <tr><td data-label="Command"><code>/clear</code></td><td data-label="What it does">Clear the view; the session continues.</td></tr>
+          <tr><td data-label="Command"><code>/keys</code></td><td data-label="What it does">Add or remove a provider's key.</td></tr>
+          <tr><td data-label="Command"><code>/settings</code></td><td data-label="What it does">Provider, model, keys and the Fahh program path.</td></tr>
+          <tr><td data-label="Command"><code>/help</code></td><td data-label="What it does">Commands and shortcuts.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="modes">
+    <h2>Modes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Mode</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-label="Mode">Normal</td><td data-label="What it does">Asks before every edit and command (default).</td></tr>
+          <tr><td data-label="Mode">Accept edits</td><td data-label="What it does">Applies edits without asking; still asks before commands.</td></tr>
+          <tr><td data-label="Mode">Smart</td><td data-label="What it does">Lets a judge model screen commands before they run.</td></tr>
+          <tr><td data-label="Mode">Plan</td><td data-label="What it does">Read-only: writes a plan you can implement with one click.</td></tr>
+          <tr><td data-label="Mode">Bypass</td><td data-label="What it does">Asks for nothing (deny rules in <code>.fahh/permissions.json</code> still apply).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="fahh-pieces">
+    <h2>How it relates to the other Fahh pieces</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Fahh piece</th><th>What it is</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-label="Fahh piece">Fahh Editor</td><td data-label="What it is">The code editor. It ships with the same agent, Fahh Local, built in. Install it with the <a href="https://arnav1771.github.io/fahh-agent/">fahh-agent installer</a> (source: <a href="https://github.com/Arnav1771/fahh-ide">github.com/Arnav1771/fahh-ide</a>).</td></tr>
+          <tr><td data-label="Fahh piece">Fahh Familiar</td><td data-label="What it is">This extension: the same agent as a chat in VS Code's side bar. Extension ID <code>stealth-keqing.fahh-local-chat</code>. Source: <a href="https://github.com/Arnav1771/fahh-familiar">github.com/Arnav1771/fahh-familiar</a> (this repo).</td></tr>
+          <tr><td data-label="Fahh piece">fahh agent</td><td data-label="What it is">The terminal coding agent both of them run (<code>fahh-agent</code>). It is part of Fahh Editor; from a terminal: <code>fahh-agent --provider groq --mode auto-edit "add a test for foo"</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Not included here: "Fahh - Sound on Error" is a different extension in another repo and is not part of Fahh Familiar.</p>
+  </section>
+
+  <section id="settings">
+    <h2>Settings</h2>
+    <ul>
+      <li><code>fahhLocalChat.provider</code> — groq, gemini, nvidia, openrouter, anthropic or ollama.</li>
+      <li><code>fahhLocalChat.model</code> — model id for the provider.</li>
+      <li><code>fahhLocalChat.mode</code> — normal, accept-edits, smart, plan or bypass.</li>
+      <li><code>fahhLocalChat.autoApprove.edits</code> — ask or always.</li>
+      <li><code>fahhLocalChat.autoApprove.commands</code> — ask or always.</li>
+      <li><code>fahhLocalChat.binary</code> — path to the Fahh Editor program, when it is installed somewhere unusual.</li>
+    </ul>
+  </section>
+
+  <section id="source-license">
+    <h2>Source and licence</h2>
+    <ul>
+      <li>Source: <a href="https://github.com/Arnav1771/fahh-familiar">github.com/Arnav1771/fahh-familiar</a></li>
+      <li>Licence: <a href="https://github.com/Arnav1771/fahh-familiar/blob/main/LICENSE">MIT</a></li>
+      <li>Extension ID: <code>stealth-keqing.fahh-local-chat</code></li>
+    </ul>
+  </section>
+
+  <section id="get-started">
+    <h2>Get started</h2>
+    <ol>
+      <li>Run the install command above. It installs the extension and, with <code>--with-agent</code>, Fahh Editor 0.8.8 or newer.</li>
+      <li>Restart your editor.</li>
+      <li>Open a folder, click <strong>Fahh Familiar</strong> in the activity bar, then <code>/provider groq</code> (or your provider) and ask.</li>
+    </ol>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Source: <a href="https://github.com/Arnav1771/fahh-familiar">github.com/Arnav1771/fahh-familiar</a> &middot; Licence: <a href="https://github.com/Arnav1771/fahh-familiar/blob/main/LICENSE">MIT</a></p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

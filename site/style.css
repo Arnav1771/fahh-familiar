@@ -1,0 +1,332 @@
+/* Fahh Familiar landing page. One CSS file, no build step, no external files. */
+html {
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  background: #ffffff;
+  color: #1a1a1e;
+  --bg: #ffffff;
+  --fg: #1a1a1e;
+  --fg-weak: #474750;
+  --muted: #595962;
+  --line: #e4e4e8;
+  --surface: #f4f4f7;
+  --accent: #1e40af;
+  --accent-hover: #16378f;
+  --link: #1e40af;
+  --copy-border: #1e40af;
+  --copy-text: #1e40af;
+  --code-bg: #f4f4f7;
+  --code-text: #8a1f2b;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", monospace;
+}
+
+html[data-theme="dark"] {
+  background: #0b0b0d;
+  color: #e8e8ea;
+  --bg: #0b0b0d;
+  --fg: #e8e8ea;
+  --fg-weak: #b8b8be;
+  --muted: #9aa0a6;
+  --line: #2a2a2f;
+  --surface: #141418;
+  --accent: #1e40af;
+  --accent-hover: #16378f;
+  --focus: #7c94f6;
+  --link: #7c94f6;
+  --copy-border: #6b8bf2;
+  --copy-text: #6b8bf2;
+  --code-bg: #141418;
+  --code-text: #ff8a8a;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    background: #0b0b0d;
+    color: #e8e8ea;
+    --bg: #0b0b0d;
+    --fg: #e8e8ea;
+    --fg-weak: #b8b8be;
+    --muted: #9aa0a6;
+    --line: #2a2a2f;
+    --surface: #141418;
+    --accent: #1e40af;
+    --accent-hover: #16378f;
+    --focus: #7c94f6;
+    --link: #7c94f6;
+    --copy-border: #6b8bf2;
+    --copy-text: #6b8bf2;
+    --code-bg: #141418;
+    --code-text: #ff8a8a;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.skip-link {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.skip-link:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 8px 12px;
+  margin-top: 6px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.site-header {
+  padding: 22px 0 10px 0;
+}
+.header-inner {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  text-decoration: none;
+}
+.theme-toggle {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--muted);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.theme-toggle:hover {
+  border-color: var(--fg-weak);
+}
+.button {
+  display: inline-block;
+  padding: 0 18px;
+  min-height: 44px;
+  min-width: 44px;
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+.button:hover {
+  background: var(--accent-hover);
+}
+
+main {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 16px 64px;
+}
+
+.hero {
+  padding: 40px 0 24px 0;
+  opacity: 0;
+  transform: translatey(10px);
+}
+/* One entrance moment: the hero block only, once. Disabled under reduced motion. */
+html[data-entrance="done"] .hero {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    opacity: 1;
+    transform: none;
+    transition: none !important;
+  }
+}
+
+h1 {
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 1.2vw + 1rem, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px 0;
+  color: var(--fg);
+}
+h2 {
+  font-size: 1.25rem;
+  margin: 32px 0 12px 0;
+  color: var(--fg);
+}
+p {
+  margin: 0 0 14px 0;
+}
+ul, ol {
+  margin: 8px 0 18px 0;
+  padding-left: 22px;
+}
+li {
+  margin: 0 0 7px 0;
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 0 2px;
+  border-radius: 3px;
+}
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  margin: 10px 0 8px 0;
+  padding: 12px 14px;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--fg);
+}
+
+.install-block {
+  margin: 0 0 20px 0;
+}
+.install-block pre {
+  margin: 0;
+}
+.install-label {
+  margin: 6px 0 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.copy-button {
+  margin-top: 8px;
+  padding: 0 14px;
+  min-height: 44px;
+  width: 100%;
+  background: transparent;
+  border: 2px solid var(--copy-border);
+  color: var(--copy-text);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+.copy-button:hover {
+  border-color: var(--accent-hover);
+  color: var(--accent-hover);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 12px 0 24px 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95rem;
+}
+th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--fg-weak);
+  padding: 8px 6px;
+  border-bottom: 2px solid var(--line);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+td {
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.note {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+footer.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 24px 16px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+/* Responsive tables: stacked rows on narrow screens — no horizontal scroll. */
+@media (max-width: 560px) {
+  table thead { display: none; }
+  table, table tbody, table tr, table td { display: block; }
+  table tr { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 10px; padding: 8px; background: var(--surface); }
+  table td { border: none; position: relative; padding: 6px 10px 6px 40%; }
+  table td:before {
+    content: attr(data-label);
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translatey(-50%);
+    font-weight: 700;
+    color: var(--fg-weak);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    width: 30%;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus, var(--accent));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01s !important;
+  }
+}
