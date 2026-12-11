@@ -17,6 +17,8 @@ META=$(curl -fsSL "$BASE/latest.json") || die "could not read $BASE/latest.json"
 URL=$(printf '%s' "$META" | sed -n 's/.*"url": *"\([^"]*\)".*/\1/p' | head -1)
 VERSION=$(printf '%s' "$META" | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' | head -1)
 [ -n "$URL" ] || die "the update file has no download address"
+HOST=$(printf '%s' "$BASE" | sed -n 's#^https://\([^/]*\).*#\1#p')
+case "$URL" in "https://$HOST/"*.vsix) ;; *) die "refusing a download address that is not an https .vsix on $HOST";; esac
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 VSIX="$TMP/$(basename "$URL")"
 say "Downloading Fahh Familiar $VERSION ..."
@@ -25,10 +27,10 @@ curl -fsSL -o "$VSIX" "$URL" || die "download failed"
 DONE=0
 for cli in code code-insiders codium vscodium cursor windsurf; do
   if command -v "$cli" >/dev/null 2>&1; then
-    if "$cli" --install-extension "$VSIX" --force >/dev/null 2>&1; then
+    if OUT=$("$cli" --install-extension "$VSIX" --force 2>&1); then
       say "Installed in $cli"; DONE=$((DONE + 1))
     else
-      say "Could not install in $cli (try: $cli --install-extension <file>)"
+      say "Could not install in $cli: $(printf '%s' "$OUT" | tail -1)"
     fi
   fi
 done
