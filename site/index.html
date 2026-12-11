@@ -3,158 +3,408 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Fahh Familiar is Fahh Editor's coding agent (fahh-agent) as a chat in VS Code's side bar. It reads, edits and runs things in your open folder and asks before every edit and command.">
-<title>Fahh Familiar — fahh-agent as a chat in VS Code</title>
+<title>Fahh Familiar: fahh-agent as a chat in the VS Code side bar</title>
+<meta name="description" content="Fahh Familiar runs Fahh Editor's coding agent (fahh-agent) as a chat in the side bar of VS Code and VS Code-like editors. It reads, edits and runs things in the open folder, and asks before every edit and command.">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("fahh-familiar-theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) { /* storage blocked: the system theme applies */ }
+})();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip-link" href="#content">Skip to content</a>
 
-<header class="site-header">
-  <div class="header-inner">
-    <a class="brand" href="#top">Fahh Familiar</a>
-    <button class="theme-toggle" id="theme-toggle" aria-label="Switch between light and dark theme">🌙</button>
-    <a class="button" href="#install">Install</a>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-files" viewBox="0 0 16 16"><path d="M5.5 2.5h4.5l2.5 2.5v7h-7z"/><path d="M3.5 5v8.5h7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="9.5" cy="6.5" r="3.7"/><path d="M6.8 9.2 2.8 13.2"/></symbol>
+    <symbol id="i-scm" viewBox="0 0 16 16"><circle cx="4.5" cy="3.8" r="1.6"/><circle cx="4.5" cy="12.2" r="1.6"/><circle cx="11.5" cy="6" r="1.6"/><path d="M4.5 5.4v5.2M11.5 7.6c0 2.4-3 2.2-7 3.2"/></symbol>
+    <symbol id="i-run" viewBox="0 0 16 16"><path d="M4.5 3 12.5 8l-8 5z"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 16 16"><rect x="2.5" y="8.5" width="4.5" height="4.5"/><rect x="2.5" y="3" width="4.5" height="4.5"/><rect x="8" y="8.5" width="4.5" height="4.5"/><rect x="9.4" y="2.4" width="4" height="4"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 16 16"><rect x="2.5" y="5" width="11" height="8.5" rx="2.2"/><path d="M8 2.2V5"/><circle cx="6" cy="9.2" r=".9" fill="currentColor" stroke="none"/><circle cx="10" cy="9.2" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-add" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+    <symbol id="i-history" viewBox="0 0 16 16"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.6v2.9h2.9M8 5v3.2l2 1.2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4"/></symbol>
+    <symbol id="i-more" viewBox="0 0 16 16"><circle cx="3.5" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="12.5" cy="8" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 16 16"><rect x="4.5" y="4.5" width="7" height="7" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="7.5" height="8" rx="1.2"/><path d="M3 10.5V3.8C3 3.3 3.3 3 3.8 3h6.7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5 6.5 12 13 4.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2.5 14 13H2z"/><path d="M8 6.5v3M8 11.2v.3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 2 13 4v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 16 16"><path d="M12.8 9.6A5.4 5.4 0 0 1 6.4 3.2a5.4 5.4 0 1 0 6.4 6.4z"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.6-3.7"/><path d="M3 2.8v3h3"/></symbol>
+    <symbol id="i-arrow-swap" viewBox="0 0 16 16"><path d="M2.5 5.5h10M10 3l2.5 2.5L10 8M13.5 10.5h-10M6 8l-2.5 2.5L6 13"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#top" aria-label="Fahh Familiar, top of page"><svg class="ic" aria-hidden="true"><use href="#i-bot"/></svg><span>Fahh Familiar</span></a>
+    <nav class="nav" aria-label="Page sections">
+      <a href="#install">Install</a>
+      <a href="#ladder">Modes</a>
+      <a href="#index">Index</a>
+      <a href="#family">Family</a>
+      <a href="#source">Source</a>
+    </nav>
+    <button class="theme" id="theme" type="button" aria-label="Switch to dark theme">
+      <svg class="ic" aria-hidden="true"><use id="theme-icon" href="#i-moon"/></svg>
+      <span id="theme-label">Dark</span>
+    </button>
   </div>
 </header>
 
 <main id="content">
-  <section class="hero" id="top">
-    <h1>Fahh Familiar</h1>
-    <p>Fahh Familiar is Fahh Editor's coding agent, fahh-agent, as a chat in VS Code's side bar. It reads, edits and runs things in your open folder, and asks before every edit and command.</p>
-    <p>It is for anyone using Fahh Editor 0.8.8 or newer who wants the agent inside VS Code or another VS Code-like editor instead of switching windows.</p>
 
-    <h2 id="install">Install</h2>
-    <p>One command downloads the latest published extension file and installs it into every VS Code-style editor it finds (<code>code</code>, <code>code-insiders</code>, <code>codium</code>, <code>cursor</code>, <code>windsurf</code>). The extension runs the agent from Fahh Editor 0.8.8 or newer; add <code>--with-agent</code> to install that too. The <code>/compact</code> and <code>/usage</code> commands and agent-side undo need 0.9.1 or later.</p>
+<section class="hero" id="top">
+  <div class="wrap hero-head">
+    <h1>Fahh Editor's coding agent, in your editor's side bar.<span class="caret" aria-hidden="true"></span></h1>
+    <p class="lede">Fahh Familiar is a VS Code extension. It runs <code>fahh-agent</code> on the folder you have open: it reads, edits and runs things there, and asks before every edit and command unless you pick a mode that doesn't.</p>
+    <div class="hero-cmd">
+      <div class="cmd">
+        <span class="prompt" aria-hidden="true">$</span>
+        <code id="hero-cmd">curl -fsSL https://arnav1771.github.io/fahh-familiar/install.sh | sh -s -- --with-agent</code>
+        <button class="copy" type="button" data-copy="hero-cmd"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">Copy</span></button>
+      </div>
+      <p class="cmd-note">macOS or Linux. Windows and the details are under <a href="#install">Install</a>.</p>
+    </div>
+  </div>
 
-    <div class="install-block">
-      <pre><code id="install-bash">curl -fsSL https://arnav1771.github.io/fahh-familiar/install.sh | sh -s -- --with-agent</code></pre>
-      <button class="copy-button" data-target="install-bash">Copy</button>
-      <p class="install-label">macOS or Linux (also installs Fahh Editor; drop <code>-s -- --with-agent</code> if you have it)</p>
+  <figure class="stage" aria-labelledby="stage-cap">
+    <div class="win" id="win" role="group" aria-label="Interactive sample of the Fahh Familiar side-bar chat. No model is connected; replies are placeholders.">
+
+      <div class="win-bar" aria-hidden="true">
+        <span class="win-menu"><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Terminal</span><span>Help</span></span>
+        <span class="win-title">your-folder</span>
+        <span class="win-spacer"></span>
+      </div>
+
+      <div class="win-main">
+        <nav class="act" aria-hidden="true">
+          <span class="act-i"><svg class="ic"><use href="#i-files"/></svg></span>
+          <span class="act-i"><svg class="ic"><use href="#i-search"/></svg></span>
+          <span class="act-i"><svg class="ic"><use href="#i-scm"/></svg></span>
+          <span class="act-i"><svg class="ic"><use href="#i-run"/></svg></span>
+          <span class="act-i"><svg class="ic"><use href="#i-ext"/></svg></span>
+          <span class="act-i on"><svg class="ic"><use href="#i-bot"/></svg></span>
+        </nav>
+
+        <section class="side" aria-label="Fahh Familiar side bar">
+          <header class="side-head">
+            <span class="side-title">Fahh Familiar</span>
+            <span class="tools">
+              <button type="button" class="tool-b" id="t-new" title="Fahh Familiar: New Session" aria-label="New Session"><svg class="ic"><use href="#i-add"/></svg></button>
+              <button type="button" class="tool-b" id="t-resume" title="Fahh Familiar: Resume a Session" aria-label="Resume a Session"><svg class="ic"><use href="#i-history"/></svg></button>
+              <button type="button" class="tool-b" id="t-settings" title="Fahh Familiar: Settings" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+              <button type="button" class="tool-b" id="t-more" title="More actions" aria-label="More actions"><svg class="ic"><use href="#i-more"/></svg></button>
+            </span>
+          </header>
+
+          <div class="chat">
+            <div id="log" role="log" aria-live="polite" aria-label="Conversation"></div>
+            <div id="activity" hidden><span class="pulse" aria-hidden="true"></span><span id="activity-text"></span></div>
+            <form id="composer" autocomplete="off">
+              <div id="slash" role="listbox" aria-label="Suggestions" hidden></div>
+              <div id="modes-menu" role="listbox" aria-label="Permission mode" hidden></div>
+              <div class="box">
+                <textarea id="input" rows="2" aria-label="Message" placeholder="Ask Fahh Familiar to read, change or run something.  / commands  @ context" aria-autocomplete="list" aria-controls="slash" aria-expanded="false"></textarea>
+                <div class="bar">
+                  <button type="button" id="mode" class="chip" aria-haspopup="listbox" aria-controls="modes-menu" aria-expanded="false" title="Permission mode"></button>
+                  <button type="button" id="model" class="chip model" title="Provider and model"></button>
+                  <span class="grow"></span>
+                  <button type="button" id="stop" class="icon-b danger" title="Stop (the session is kept)" aria-label="Stop" hidden><svg class="ic"><use href="#i-stop"/></svg></button>
+                  <button type="submit" id="send" class="icon-b primary" title="Send (Enter)" aria-label="Send"><svg class="ic"><use href="#i-send"/></svg></button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="ed" id="ed" aria-label="Editor area (sample)">
+          <div class="ed-tabs" id="ed-tabs"></div>
+          <div class="ed-body" id="ed-body"></div>
+        </section>
+      </div>
+
+      <div class="status">
+        <span class="status-l" aria-hidden="true"></span>
+        <button type="button" class="status-i" id="status-item" title="Click to change model, provider or mode."><svg class="ic"><use href="#i-bot"/></svg><span id="status-text"></span></button>
+      </div>
+
+      <div class="qp-back" id="qp-back" hidden></div>
+      <div class="qp" id="qp" role="dialog" aria-label="Quick pick" hidden>
+        <input id="qp-input" type="text" aria-label="Filter" autocomplete="off" spellcheck="false">
+        <div id="qp-list" role="listbox"></div>
+      </div>
     </div>
 
-    <div class="install-block">
-      <pre><code id="install-ps1">$env:FAHH_WITH_AGENT = "1"; irm https://arnav1771.github.io/fahh-familiar/install.ps1 | iex</code></pre>
-      <button class="copy-button" data-target="install-ps1">Copy</button>
-      <p class="install-label">Windows (PowerShell)</p>
+    <figcaption id="stage-cap">
+      <span class="cap-text">The layout, labels and menus are the extension's. Type <kbd>/</kbd> or <kbd>@</kbd> in the box, click the mode or model chip, or send a prompt. No model is connected: replies, tool output, file names and diffs are <em>placeholders in parentheses</em>. Commands shown include <code>/compact</code> and <code>/usage</code>, which need Fahh Editor 0.9.1 or later.</span>
+      <button type="button" class="replay" id="replay"><svg class="ic" aria-hidden="true"><use href="#i-replay"/></svg><span id="replay-label">Replay</span></button>
+    </figcaption>
+  </figure>
+</section>
+
+<section class="sec about" id="about">
+  <div class="wrap grid">
+    <p class="big">A chat in the activity bar. You ask; the agent reads files, edits them and runs commands in the open folder. Every edit shows a diff and every command shows its command line before it runs. Allow it, always allow it, deny it, edit the command first, or open the diff in the editor and accept or reject from its title bar.</p>
+    <dl class="needs">
+      <div><dt>Fahh Editor</dt><dd>0.8.8 or newer. The extension runs its agent (<code>fahh-agent --json</code>); nothing else is downloaded.</dd></div>
+      <div><dt>Editor</dt><dd>VS Code 1.90.0 or newer, or a VS Code-like editor.</dd></div>
+      <div><dt>A provider</dt><dd>Groq, Google Gemini, NVIDIA NIM, OpenRouter or Anthropic with an API key, or a local Ollama with no key.</dd></div>
+      <div><dt>Newer agent</dt><dd><code>/compact</code>, <code>/usage</code>, the usage counter and the agent-side undo need Fahh Editor 0.9.1 or later. With an older one they are hidden, and undo restores the files you approved edits to.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="sec install band" id="install">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Install</h2>
+      <p class="sec-lede">One command downloads the latest published <code>.vsix</code> and installs it into every editor it finds: <code>code</code>, <code>code-insiders</code>, <code>codium</code>, <code>cursor</code>, <code>windsurf</code>. <code>--with-agent</code> installs Fahh Editor's agent as well.</p>
+    </div>
+    <div class="terms">
+
+    <div class="term">
+      <div class="term-tabs" aria-hidden="true"><span>macOS or Linux</span></div>
+      <div class="term-row">
+        <span class="prompt" aria-hidden="true">$</span>
+        <pre><code id="install-bash">curl -fsSL https://arnav1771.github.io/fahh-familiar/install.sh | sh -s -- --with-agent</code></pre>
+        <button class="copy" type="button" data-copy="install-bash"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">Copy</span></button>
+      </div>
+      <p class="term-note">Also installs Fahh Editor. Drop <code>-s -- --with-agent</code> if you already have it.</p>
     </div>
 
-    <p>The Linux script was tested with a stand-in editor command; macOS and Windows were not run. No editor command on your PATH? The script saves the <code>.vsix</code> file and you use <strong>Install from VSIX</strong> in the Extensions menu. Then restart the editor, open a folder, click <strong>Fahh Familiar</strong> in the activity bar, and ask (VS Code 1.90.0 or newer; extension ID <code>stealth-keqing.fahh-local-chat</code>).</p>
-  </section>
-
-  <section id="what-it-does">
-    <h2>What it does</h2>
-    <ul>
-      <li><strong>Chat in the side bar.</strong> Open a folder, click Fahh Familiar in the activity bar, and ask. Starter prompts are built from what is in the folder.</li>
-      <li><strong>Everything asks first.</strong> Edits show a diff and commands show the command line before they run: allow, always, deny, edit the command first, or open the diff in VS Code's diff editor and accept or reject from its title bar.</li>
-      <li><strong>Tool calls fold into one line each;</strong> click one for its input and output. Changed files appear as chips you can open.</li>
-      <li><strong>Undo this turn</strong> appears after every turn that changed files (after a confirmation naming the files). <strong>Stop</strong> ends the turn; the session is saved and your next message continues it.</li>
-      <li><strong>Context with @.</strong> Type <code>@</code> in the message box for <code>@file</code> and <code>@folder</code> pickers, <code>@selection</code> (path and line numbers), <code>@problems</code> (current errors and warnings), and fuzzy file matches as you type.</li>
-      <li><strong>Keys.</strong> <kbd>Ctrl+L</kbd> (<kbd>Cmd+L</kbd> on macOS) opens the chat or adds the selection as <code>@selection</code>; the editor's right-click menu has "Ask Fahh Familiar about this"; <kbd>Up</kbd>/<kbd>Down</kbd> recall the last 50 prompts of this workspace; <kbd>Enter</kbd>/<kbd>Shift+Enter</kbd> send or break a line; <kbd>Tab</kbd> completes a command or mention.</li>
-      <li><strong>Providers:</strong> Groq, Google Gemini, NVIDIA NIM, OpenRouter, Anthropic, or a local Ollama with no key. Pick one with <code>/provider</code>; keys live in VS Code's secret storage and reach the agent only as an environment variable.</li>
-      <li><strong>Auto-approve rules</strong> for edits and commands (<code>/permissions</code> or Settings); the agent's built-in blocks and any deny rules in <code>.fahh/permissions.json</code> always apply.</li>
-    </ul>
-  </section>
-
-  <section id="commands">
-    <h2>Commands</h2>
-    <p>Type <code>/</code> in the chat:</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Command</th><th>What it does</th></tr>
-        </thead>
-        <tbody>
-          <tr><td data-label="Command"><code>/new</code></td><td data-label="What it does">Start a fresh session.</td></tr>
-          <tr><td data-label="Command"><code>/model [id]</code></td><td data-label="What it does">Pick from the models your key can use (<code>fahh-agent models list</code>), or type one.</td></tr>
-          <tr><td data-label="Command"><code>/provider [name]</code></td><td data-label="What it does">Switch provider; asks for its key if there is none.</td></tr>
-          <tr><td data-label="Command"><code>/mode [mode]</code></td><td data-label="What it does">normal, accept-edits, smart, plan or bypass.</td></tr>
-          <tr><td data-label="Command"><code>/permissions</code></td><td data-label="What it does">Auto-approve rules: reads, edits, commands.</td></tr>
-          <tr><td data-label="Command"><code>/resume [id]</code></td><td data-label="What it does">Continue a saved session of this folder.</td></tr>
-          <tr><td data-label="Command"><code>/ask &lt;question&gt;</code></td><td data-label="What it does">A read-only question: nothing is changed.</td></tr>
-          <tr><td data-label="Command"><code>/plan [prompt]</code></td><td data-label="What it does">Plan mode: research, then write a plan you can implement with one click.</td></tr>
-          <tr><td data-label="Command"><code>/copy</code></td><td data-label="What it does">Copy the last reply.</td></tr>
-          <tr><td data-label="Command"><code>/export</code></td><td data-label="What it does">Open the conversation, tool calls included, as a Markdown document (also in the view's <code>...</code> menu).</td></tr>
-          <tr><td data-label="Command"><code>/compact</code></td><td data-label="What it does">Fold older turns into a summary to free context.</td></tr>
-          <tr><td data-label="Command"><code>/usage</code></td><td data-label="What it does">Model calls, tokens and context used.</td></tr>
-          <tr><td data-label="Command"><code>/clear</code></td><td data-label="What it does">Clear the view; the session continues.</td></tr>
-          <tr><td data-label="Command"><code>/keys</code></td><td data-label="What it does">Add or remove a provider's key.</td></tr>
-          <tr><td data-label="Command"><code>/settings</code></td><td data-label="What it does">Provider, model, keys and the Fahh program path.</td></tr>
-          <tr><td data-label="Command"><code>/help</code></td><td data-label="What it does">Commands and shortcuts.</td></tr>
-        </tbody>
-      </table>
+    <div class="term">
+      <div class="term-tabs" aria-hidden="true"><span>Windows (PowerShell)</span></div>
+      <div class="term-row">
+        <span class="prompt" aria-hidden="true">PS&gt;</span>
+        <pre><code id="install-ps1">$env:FAHH_WITH_AGENT = "1"; irm https://arnav1771.github.io/fahh-familiar/install.ps1 | iex</code></pre>
+        <button class="copy" type="button" data-copy="install-ps1"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">Copy</span></button>
+      </div>
+      <p class="term-note">On Windows the agent's command is <code>fahh-agent</code>.</p>
     </div>
-  </section>
-
-  <section id="modes">
-    <h2>Modes</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Mode</th><th>What it does</th></tr>
-        </thead>
-        <tbody>
-          <tr><td data-label="Mode">Normal</td><td data-label="What it does">Asks before every edit and command (default).</td></tr>
-          <tr><td data-label="Mode">Accept edits</td><td data-label="What it does">Applies edits without asking; still asks before commands.</td></tr>
-          <tr><td data-label="Mode">Smart</td><td data-label="What it does">Lets a judge model screen commands before they run.</td></tr>
-          <tr><td data-label="Mode">Plan</td><td data-label="What it does">Read-only: writes a plan you can implement with one click.</td></tr>
-          <tr><td data-label="Mode">Bypass</td><td data-label="What it does">Asks for nothing (deny rules in <code>.fahh/permissions.json</code> still apply).</td></tr>
-        </tbody>
-      </table>
     </div>
-  </section>
 
-  <section id="fahh-pieces">
-    <h2>How it relates to the other Fahh pieces</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Fahh piece</th><th>What it is</th></tr>
-        </thead>
-        <tbody>
-          <tr><td data-label="Fahh piece">Fahh Editor</td><td data-label="What it is">The code editor. It ships with the same agent, Fahh Local, built in. Install it with the <a href="https://arnav1771.github.io/fahh-agent/">fahh-agent installer</a> (source: <a href="https://github.com/Arnav1771/fahh-ide">github.com/Arnav1771/fahh-ide</a>).</td></tr>
-          <tr><td data-label="Fahh piece">Fahh Familiar</td><td data-label="What it is">This extension: the same agent as a chat in VS Code's side bar. Extension ID <code>stealth-keqing.fahh-local-chat</code>. Source: <a href="https://github.com/Arnav1771/fahh-familiar">github.com/Arnav1771/fahh-familiar</a> (this repo).</td></tr>
-          <tr><td data-label="Fahh piece">fahh agent</td><td data-label="What it is">The terminal coding agent both of them run (<code>fahh-agent</code>). It is part of Fahh Editor; from a terminal: <code>fahh-agent --provider groq --mode auto-edit "add a test for foo"</code>.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note">Not included here: "Fahh - Sound on Error" is a different extension in another repo and is not part of Fahh Familiar.</p>
-  </section>
-
-  <section id="settings">
-    <h2>Settings</h2>
-    <ul>
-      <li><code>fahhLocalChat.provider</code> — groq, gemini, nvidia, openrouter, anthropic or ollama.</li>
-      <li><code>fahhLocalChat.model</code> — model id for the provider.</li>
-      <li><code>fahhLocalChat.mode</code> — normal, accept-edits, smart, plan or bypass.</li>
-      <li><code>fahhLocalChat.autoApprove.edits</code> — ask or always.</li>
-      <li><code>fahhLocalChat.autoApprove.commands</code> — ask or always.</li>
-      <li><code>fahhLocalChat.binary</code> — path to the Fahh Editor program, when it is installed somewhere unusual.</li>
-    </ul>
-  </section>
-
-  <section id="source-license">
-    <h2>Source and licence</h2>
-    <ul>
-      <li>Source: <a href="https://github.com/Arnav1771/fahh-familiar">github.com/Arnav1771/fahh-familiar</a></li>
-      <li>Licence: <a href="https://github.com/Arnav1771/fahh-familiar/blob/main/LICENSE">MIT</a></li>
-      <li>Extension ID: <code>stealth-keqing.fahh-local-chat</code></li>
-    </ul>
-  </section>
-
-  <section id="get-started">
-    <h2>Get started</h2>
-    <ol>
-      <li>Run the install command above. It installs the extension and, with <code>--with-agent</code>, Fahh Editor 0.8.8 or newer.</li>
-      <li>Restart your editor.</li>
-      <li>Open a folder, click <strong>Fahh Familiar</strong> in the activity bar, then <code>/provider groq</code> (or your provider) and ask.</li>
+    <ol class="steps">
+      <li><span class="n">1</span><span>Restart the editor.</span></li>
+      <li><span class="n">2</span><span>Open a folder and click <strong>Fahh Familiar</strong> in the activity bar.</span></li>
+      <li><span class="n">3</span><span>Type <code>/provider</code>, pick one, give it a key when asked, then ask.</span></li>
     </ol>
-  </section>
+
+    <p class="fine">The Linux script was tested with a stand-in editor command; the macOS and Windows scripts were not run. No editor command on your PATH? The script saves the <code>.vsix</code> file and you use <strong>Install from VSIX</strong> in the Extensions menu. Keys are kept in VS Code's secret storage, one per provider, and reach the agent only as an environment variable; a key already in your environment works too.</p>
+  </div>
+</section>
+
+<section class="sec ladder" id="ladder">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>How much it asks</h2>
+      <p class="sec-lede">Five permission modes, from reading only to asking nothing. The agent's built-in blocks and the deny rules in <code>.fahh/permissions.json</code> apply in every mode.</p>
+    </div>
+
+    <div class="rule" aria-hidden="true"><span>changes only through a plan you approve</span><span>asks before nothing</span></div>
+    <ol class="modes">
+      <li>
+        <h3>Plan</h3>
+        <p>Reads only, then writes a plan for you to approve.</p>
+        <p class="m-row">Implement it with one click.</p>
+      </li>
+      <li>
+        <h3>Normal</h3>
+        <p>Asks before every edit and every command. The default.</p>
+        <p class="m-row"><span>Edits</span> ask</p>
+        <p class="m-row"><span>Commands</span> ask</p>
+      </li>
+      <li>
+        <h3>Accept edits</h3>
+        <p>Edits apply right away; commands still ask.</p>
+        <p class="m-row"><span>Edits</span> apply</p>
+        <p class="m-row"><span>Commands</span> ask</p>
+      </li>
+      <li>
+        <h3>Smart</h3>
+        <p>Edits apply; a judge model screens each command.</p>
+        <p class="m-row"><span>Edits</span> apply</p>
+        <p class="m-row"><span>Commands</span> judged</p>
+      </li>
+      <li class="warn">
+        <h3>Bypass</h3>
+        <p>Asks for nothing. Only deny rules in <code>.fahh/permissions.json</code> still apply.</p>
+        <p class="m-row"><span>Edits</span> apply</p>
+        <p class="m-row"><span>Commands</span> run</p>
+      </li>
+    </ol>
+
+    <p class="fine"><code>/permissions</code> sets rules on top: reads and searches are always allowed; edits and commands are each <em>ask first</em> or <em>always</em>. A rule only ever raises the mode you picked. Edits <em>always</em> is Accept edits. Commands <em>always</em> is Bypass, since a command can change any file. Plan and <code>/ask</code> stay read-only.</p>
+  </div>
+</section>
+
+<section class="sec index" id="index">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Everything it does</h2>
+      <p class="sec-lede">Every feature the extension has, from its README and package.json.</p>
+    </div>
+
+    <div class="grp">
+      <h3>In the chat</h3>
+      <dl class="rows">
+        <div><dt>Starter prompts</dt><dd>On an empty chat, up to four prompts built from what is in the folder: a tour, the open file, the test command, uncommitted changes, the README.</dd></div>
+        <div><dt>Tool calls</dt><dd>Fold into one line each. Click one for its input and output.</dd></div>
+        <div><dt>Allow, Always, Deny</dt><dd>Answer an approval. Always remembers the rule in your own app data.</dd></div>
+        <div><dt>Edit</dt><dd>Change a command before it runs; the button then reads Run edited.</dd></div>
+        <div><dt>Open diff</dt><dd>The file against the proposed one in VS Code's diff editor. Accept or Reject from its title bar.</dd></div>
+        <div><dt>Changed files</dt><dd>Appear as chips you can open.</dd></div>
+        <div><dt>Undo this turn</dt><dd>Ends every turn that changed files. Asks first, naming each file, then restores them.</dd></div>
+        <div><dt>Stop</dt><dd>Ends the turn. The session is saved and your next message continues it.</dd></div>
+        <div><dt>Prompt history</dt><dd><kbd>Up</kbd> and <kbd>Down</kbd> at the start of the message box: the last 50 prompts of this workspace.</dd></div>
+      </dl>
+    </div>
+
+    <div class="grp">
+      <h3>Context with <code>@</code></h3>
+      <dl class="rows">
+        <div><dt><code>@file</code></dt><dd>A picker over the workspace files. The path is named and the agent reads it itself.</dd></div>
+        <div><dt><code>@folder</code></dt><dd>A picker over folders.</dd></div>
+        <div><dt><code>@selection</code></dt><dd>The editor selection, with its path and line numbers, as text.</dd></div>
+        <div><dt><code>@problems</code></dt><dd>The errors and warnings VS Code reports right now.</dd></div>
+        <div><dt><code>@src/ma…</code></dt><dd>Fuzzy matches over the workspace files as you type.</dd></div>
+      </dl>
+      <p class="fine">The context goes to the agent below your message, in a <code>&lt;vscode-context&gt;</code> block.</p>
+    </div>
+
+    <div class="grp">
+      <h3>Slash commands</h3>
+      <dl class="rows cols2">
+        <div><dt><code>/new</code></dt><dd>Start a fresh session.</dd></div>
+        <div><dt><code>/model [id]</code></dt><dd>Pick from the models your key can use (<code>fahh-agent models list</code>), or type one.</dd></div>
+        <div><dt><code>/provider [name]</code></dt><dd>Switch provider; asks for its key if there is none.</dd></div>
+        <div><dt><code>/mode [mode]</code></dt><dd>normal, accept-edits, smart, plan or bypass.</dd></div>
+        <div><dt><code>/permissions</code></dt><dd>Auto-approve rules: reads, edits, commands.</dd></div>
+        <div><dt><code>/resume [id]</code></dt><dd>Continue a saved session of this folder.</dd></div>
+        <div><dt><code>/ask &lt;question&gt;</code></dt><dd>A read-only question: nothing is changed.</dd></div>
+        <div><dt><code>/plan [prompt]</code></dt><dd>Plan mode: research, then write a plan you can implement with one click.</dd></div>
+        <div><dt><code>/copy</code></dt><dd>Copy the last reply.</dd></div>
+        <div><dt><code>/export</code></dt><dd>Open the conversation, tool calls included, as a Markdown document. Also in the view's <code>...</code> menu.</dd></div>
+        <div><dt><code>/compact</code></dt><dd>Fold older turns into a summary to free context.</dd></div>
+        <div><dt><code>/usage</code></dt><dd>Model calls, tokens and context used.</dd></div>
+        <div><dt><code>/clear</code></dt><dd>Clear the view; the session continues.</dd></div>
+        <div><dt><code>/keys</code></dt><dd>Add or remove a provider's key.</dd></div>
+        <div><dt><code>/settings</code></dt><dd>Provider, model, keys and the Fahh program path.</dd></div>
+        <div><dt><code>/help</code></dt><dd>Commands and shortcuts.</dd></div>
+      </dl>
+    </div>
+
+    <div class="grp">
+      <h3>Keys</h3>
+      <dl class="rows">
+        <div><dt><kbd>Ctrl+L</kbd> <span class="alt">(<kbd>Cmd+L</kbd> on macOS)</span></dt><dd>In the editor. With a selection: opens the chat and adds it as <code>@selection</code>. Without one: focuses the chat.</dd></div>
+        <div><dt>Right-click</dt><dd><strong>Ask Fahh Familiar about this</strong>, in the editor's menu. The same, with a selection.</dd></div>
+        <div><dt><kbd>Enter</kbd> · <kbd>Shift+Enter</kbd></dt><dd>Send, or a new line.</dd></div>
+        <div><dt><kbd>Tab</kbd></dt><dd>Complete a command or mention.</dd></div>
+      </dl>
+    </div>
+
+    <div class="grp">
+      <h3>Status bar</h3>
+      <dl class="rows">
+        <div><dt>model · mode · usage</dt><dd>On the right, with a robot icon. Click it to change the model, provider or mode, edit the auto-approve rules, or open the chat. Usage (estimated tokens and how full the context is) appears after the first turn with an agent that reports it.</dd></div>
+      </dl>
+    </div>
+
+    <div class="grp">
+      <h3>Providers</h3>
+      <dl class="rows cols2">
+        <div><dt>Groq</dt><dd><code>GROQ_API_KEY</code></dd></div>
+        <div><dt>Google Gemini</dt><dd><code>GEMINI_API_KEY</code></dd></div>
+        <div><dt>NVIDIA NIM</dt><dd><code>NVIDIA_API_KEY</code></dd></div>
+        <div><dt>OpenRouter</dt><dd><code>OPENROUTER_API_KEY</code></dd></div>
+        <div><dt>Anthropic</dt><dd><code>ANTHROPIC_API_KEY</code></dd></div>
+        <div><dt>Ollama (local)</dt><dd>No key.</dd></div>
+      </dl>
+    </div>
+
+    <div class="grp">
+      <h3>Settings</h3>
+      <dl class="rows cols2">
+        <div><dt><code>fahhLocalChat.provider</code></dt><dd>groq, gemini, nvidia, openrouter, anthropic or ollama.</dd></div>
+        <div><dt><code>fahhLocalChat.model</code></dt><dd>Model id for the provider.</dd></div>
+        <div><dt><code>fahhLocalChat.mode</code></dt><dd>normal, accept-edits, smart, plan or bypass.</dd></div>
+        <div><dt><code>fahhLocalChat.autoApprove.edits</code></dt><dd>ask or always.</dd></div>
+        <div><dt><code>fahhLocalChat.autoApprove.commands</code></dt><dd>ask or always.</dd></div>
+        <div><dt><code>fahhLocalChat.binary</code></dt><dd>Path to the Fahh Editor program, when it is installed somewhere unusual.</dd></div>
+      </dl>
+      <p class="fine">Changing any of them restarts the agent and resumes the same session.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec family" id="family">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>The family</h2>
+      <p class="sec-lede">Three pieces, one agent.</p>
+    </div>
+    <table>
+      <thead><tr><th scope="col">Name</th><th scope="col">What it is</th><th scope="col">Where</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Fahh Editor</th>
+          <td>The code editor. It has the same agent built in, as a panel.</td>
+          <td><a href="https://github.com/Arnav1771/fahh-ide">github.com/Arnav1771/fahh-ide</a></td>
+        </tr>
+        <tr class="here">
+          <th scope="row">Fahh Familiar</th>
+          <td>This extension: the agent as a chat in the side bar of VS Code and VS Code-like editors. Extension ID <code>stealth-keqing.fahh-local-chat</code>.</td>
+          <td><a href="https://github.com/Arnav1771/fahh-familiar">github.com/Arnav1771/fahh-familiar</a></td>
+        </tr>
+        <tr>
+          <th scope="row">fahh-agent</th>
+          <td>The terminal coding agent both of them run. It comes with Fahh Editor; the extension runs it as <code>fahh-agent --json</code>. On Windows the command is <code>fahh-agent</code>.</td>
+          <td><a href="https://arnav1771.github.io/fahh-agent/">arnav1771.github.io/fahh-agent</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec source" id="source">
+  <div class="wrap grid">
+    <h2>Source and licence</h2>
+    <dl class="facts">
+      <div><dt>Source</dt><dd><a href="https://github.com/Arnav1771/fahh-familiar">github.com/Arnav1771/fahh-familiar</a></dd></div>
+      <div><dt>Licence</dt><dd><a href="https://github.com/Arnav1771/fahh-familiar/blob/main/LICENSE">MIT</a></dd></div>
+      <div><dt>Extension ID</dt><dd><code>stealth-keqing.fahh-local-chat</code></dd></div>
+      <div><dt>Version in source</dt><dd class="num">0.4.0</dd></div>
+      <div><dt>Changes</dt><dd><a href="https://github.com/Arnav1771/fahh-familiar/blob/main/CHANGELOG.md">CHANGELOG.md</a></dd></div>
+    </dl>
+  </div>
+</section>
+
 </main>
 
-<footer class="site-footer">
-  <p>Source: <a href="https://github.com/Arnav1771/fahh-familiar">github.com/Arnav1771/fahh-familiar</a> &middot; Licence: <a href="https://github.com/Arnav1771/fahh-familiar/blob/main/LICENSE">MIT</a></p>
+<footer class="foot">
+  <div class="foot-in">
+    <span class="f-i"><svg class="ic" aria-hidden="true"><use href="#i-bot"/></svg> Fahh Familiar</span>
+    <a class="f-i" href="https://github.com/Arnav1771/fahh-familiar">Source</a>
+    <a class="f-i" href="https://github.com/Arnav1771/fahh-familiar/blob/main/LICENSE">MIT</a>
+    <span class="f-i f-id">stealth-keqing.fahh-local-chat</span>
+    <a class="f-i f-top" href="#top">Top</a>
+  </div>
 </footer>
 
 <script src="script.js"></script>
