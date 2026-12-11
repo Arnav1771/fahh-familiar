@@ -104,3 +104,22 @@ Changing any of them restarts the agent and resumes the same session.
 The extension ID (`stealth-keqing.fahh-local-chat`) and the `fahhLocalChat.*` settings are the same
 as in Fahh Local Chat 0.3, so your keys and settings carry over. The 0.2.x `fahhLocal.*` settings
 are no longer read.
+
+## Easy install
+
+Linux and macOS:
+
+```
+curl -fsSL https://arnav1771.github.io/fahh-familiar/install.sh | sh
+```
+
+Windows (PowerShell):
+
+```
+irm https://arnav1771.github.io/fahh-familiar/install.ps1 | iex
+```
+
+It downloads the latest published `.vsix` and installs it into every editor it finds (`code`, `code-insiders`,
+`codium`, `cursor`, `windsurf`); if none is on your PATH it saves the file and tells you to use
+"Install from VSIX". Fahh Familiar runs `fahh-agent` from Fahh Editor 0.8.8 or newer: add `--with-agent`
+(Windows: `$env:FAHH_WITH_AGENT = "1"`) to install that too. Tested with a stand-in editor command on Linux.
