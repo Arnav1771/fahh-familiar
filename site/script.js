@@ -3,12 +3,14 @@
 (function () {
   var html = document.documentElement;
   var toggle = document.getElementById("theme-toggle");
-  var stored = localStorage.getItem("fahh-familiar-theme");
+  function read() { try { return localStorage.getItem("fahh-familiar-theme"); } catch (e) { return null; } }
+  function write(v) { try { localStorage.setItem("fahh-familiar-theme", v); } catch (e) { /* storage blocked: keep going */ } }
+  var stored = read();
   var prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
 
   function setTheme(dark) {
     html.setAttribute("data-theme", dark ? "dark" : "light");
-    localStorage.setItem("fahh-familiar-theme", dark ? "dark" : "light");
+    write(dark ? "dark" : "light");
     toggle.textContent = dark ? "☀️" : "🌙";
     toggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
   }
@@ -25,7 +27,7 @@
   });
 
   prefersDark.addEventListener("change", function (event) {
-    if (localStorage.getItem("fahh-familiar-theme") === null) {
+    if (read() === null) {
       setTheme(event.matches);
     }
   });

@@ -1,6 +1,7 @@
 name: Deploy to GitHub Pages
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -25,4 +26,4 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site/
-      - uses: actions/deploy-pages@v6
+      - uses: actions/deploy-pages@v5

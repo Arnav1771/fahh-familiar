@@ -9,7 +9,7 @@ folder, and asks before every edit and command (unless you pick another mode or 
 ## What you need
 
 - **Fahh Editor 0.8.8 or newer** installed. The extension runs its agent (`fahh-agent --json`);
-  nothing else is downloaded. Get it at https://fahhide.duckdns.org.
+  nothing else is downloaded. Get it with `curl -fsSL https://arnav1771.github.io/fahh-agent/install.sh | sh` (Windows: `irm https://arnav1771.github.io/fahh-agent/install.ps1 | iex`).
 - A provider: Groq, Google Gemini, NVIDIA NIM, OpenRouter or Anthropic with an API key, or a
   local Ollama with no key. Pick it with `/provider`; the extension asks for the key the first
   time. Keys live in VS Code's secret storage, one per provider, and reach the agent only as an

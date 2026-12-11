@@ -15,7 +15,7 @@
   <div class="header-inner">
     <a class="brand" href="#top">Fahh Familiar</a>
     <button class="theme-toggle" id="theme-toggle" aria-label="Switch between light and dark theme">🌙</button>
-    <a class="button" href="https://marketplace.visualstudio.com/items?itemName=stealth-keqing.fahh-local-chat" rel="noopener">Get the extension</a>
+    <a class="button" href="#install">Install</a>
   </div>
 </header>
 
@@ -25,22 +25,22 @@
     <p>Fahh Familiar is Fahh Editor's coding agent, fahh-agent, as a chat in VS Code's side bar. It reads, edits and runs things in your open folder, and asks before every edit and command.</p>
     <p>It is for anyone using Fahh Editor 0.8.8 or newer who wants the agent inside VS Code or another VS Code-like editor instead of switching windows.</p>
 
-    <h2>Install</h2>
-    <p>First install Fahh Editor (the extension runs its agent, <code>fahh-agent</code>). Get it at <a href="https://fahhide.duckdns.org">fahhide.duckdns.org</a> (latest release: 0.9.3). The <code>/compact</code>, <code>/usage</code> commands and agent-side undo need Fahh Editor 0.9.1 or later.</p>
+    <h2 id="install">Install</h2>
+    <p>One command downloads the latest published extension file and installs it into every VS Code-style editor it finds (<code>code</code>, <code>code-insiders</code>, <code>codium</code>, <code>cursor</code>, <code>windsurf</code>). The extension runs the agent from Fahh Editor 0.8.8 or newer; add <code>--with-agent</code> to install that too. The <code>/compact</code> and <code>/usage</code> commands and agent-side undo need 0.9.1 or later.</p>
 
     <div class="install-block">
-      <pre><code id="install-bash">curl -fsSL https://fahhide.duckdns.org/install.sh | bash</code></pre>
+      <pre><code id="install-bash">curl -fsSL https://arnav1771.github.io/fahh-familiar/install.sh | sh -s -- --with-agent</code></pre>
       <button class="copy-button" data-target="install-bash">Copy</button>
-      <p class="install-label">macOS or Linux (one line, latest release)</p>
+      <p class="install-label">macOS or Linux (also installs Fahh Editor; drop <code>-s -- --with-agent</code> if you have it)</p>
     </div>
 
     <div class="install-block">
-      <pre><code id="install-ps1">irm https://fahhide.duckdns.org/install.ps1 | iex</code></pre>
+      <pre><code id="install-ps1">$env:FAHH_WITH_AGENT = "1"; irm https://arnav1771.github.io/fahh-familiar/install.ps1 | iex</code></pre>
       <button class="copy-button" data-target="install-ps1">Copy</button>
       <p class="install-label">Windows (PowerShell)</p>
     </div>
 
-    <p>Then install the extension from the VS Code marketplace: extension ID <code>stealth-keqing.fahh-local-chat</code> (VS Code 1.90.0 or newer). Open a folder, click <strong>Fahh Familiar</strong> in the activity bar, and ask.</p>
+    <p>The Linux script was tested with a stand-in editor command; macOS and Windows were not run. No editor command on your PATH? The script saves the <code>.vsix</code> file and you use <strong>Install from VSIX</strong> in the Extensions menu. Then restart the editor, open a folder, click <strong>Fahh Familiar</strong> in the activity bar, and ask (VS Code 1.90.0 or newer; extension ID <code>stealth-keqing.fahh-local-chat</code>).</p>
   </section>
 
   <section id="what-it-does">
@@ -113,7 +113,7 @@
           <tr><th>Fahh piece</th><th>What it is</th></tr>
         </thead>
         <tbody>
-          <tr><td data-label="Fahh piece">Fahh Editor</td><td data-label="What it is">The code editor. It ships with the same agent, Fahh Local, built in. Get it at <a href="https://fahhide.duckdns.org">fahhide.duckdns.org</a> (source: <a href="https://github.com/Arnav1771/fahh-ide">github.com/Arnav1771/fahh-ide</a>).</td></tr>
+          <tr><td data-label="Fahh piece">Fahh Editor</td><td data-label="What it is">The code editor. It ships with the same agent, Fahh Local, built in. Install it with the <a href="https://arnav1771.github.io/fahh-agent/">fahh-agent installer</a> (source: <a href="https://github.com/Arnav1771/fahh-ide">github.com/Arnav1771/fahh-ide</a>).</td></tr>
           <tr><td data-label="Fahh piece">Fahh Familiar</td><td data-label="What it is">This extension: the same agent as a chat in VS Code's side bar. Extension ID <code>stealth-keqing.fahh-local-chat</code>. Source: <a href="https://github.com/Arnav1771/fahh-familiar">github.com/Arnav1771/fahh-familiar</a> (this repo).</td></tr>
           <tr><td data-label="Fahh piece">fahh agent</td><td data-label="What it is">The terminal coding agent both of them run (<code>fahh-agent</code>). It is part of Fahh Editor; from a terminal: <code>fahh-agent --provider groq --mode auto-edit "add a test for foo"</code>.</td></tr>
         </tbody>
@@ -146,8 +146,8 @@
   <section id="get-started">
     <h2>Get started</h2>
     <ol>
-      <li>Install Fahh Editor 0.8.8 or newer from <a href="https://fahhide.duckdns.org">fahhide.duckdns.org</a>.</li>
-      <li>Install the extension <code>stealth-keqing.fahh-local-chat</code> from the VS Code marketplace.</li>
+      <li>Run the install command above. It installs the extension and, with <code>--with-agent</code>, Fahh Editor 0.8.8 or newer.</li>
+      <li>Restart your editor.</li>
       <li>Open a folder, click <strong>Fahh Familiar</strong> in the activity bar, then <code>/provider groq</code> (or your provider) and ask.</li>
     </ol>
   </section>
