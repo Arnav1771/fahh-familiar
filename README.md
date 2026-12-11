@@ -123,3 +123,8 @@ It downloads the latest published `.vsix` and installs it into every editor it f
 `codium`, `cursor`, `windsurf`); if none is on your PATH it saves the file and tells you to use
 "Install from VSIX". Fahh Familiar runs `fahh-agent` from Fahh Editor 0.8.8 or newer: add `--with-agent`
 (Windows: `$env:FAHH_WITH_AGENT = "1"`) to install that too. Tested with a stand-in editor command on Linux.
+
+## Landing page
+
+The landing page for this extension is in `site/` and is published with GitHub Pages at
+https://arnav1771.github.io/fahh-familiar/.
